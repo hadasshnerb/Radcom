@@ -1,0 +1,24 @@
+version: "3.9"
+
+services:
+  api:
+    build: .
+    container_name: radcom_api
+    environment:
+      - DATA_DIR=/data
+    volumes:
+      - ./data:/data:ro
+    ports:
+      - "8000:8000"
+    command: ["uvicorn", "app.api:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
+
+  ui:
+    build: .
+    container_name: radcom_ui
+    depends_on:
+      - api
+    environment:
+      - INFERENCE_URL=http://api:8000
+    ports:
+      - "8501:8501"
+    command: ["streamlit", "run", "app/streamlit_app.py", "--server.port=8501", "--server.address=0.0.0.0"]
